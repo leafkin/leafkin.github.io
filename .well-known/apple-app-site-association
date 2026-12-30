@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["VBUU99J2N8.biaaid.leafkinparent"],
+        "appIDs": ["VBUU99J2N8.app.leafkinparent"],
         "components": [
           { "/": "/join", "comment": "Family invitations" },
           { "/": "/join/*", "comment": "Family invitations" }
