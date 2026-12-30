@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>Join a family on Leafkin</title>
+    <meta name="description" content="Someone invited you to their family on Leafkin. Get Leafkin Parent, then join.">
+    <link rel="icon" href="../icon.png">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .steps { counter-reset: step; list-style: none; padding: 0; margin: 20px 0; }
+        .steps li { counter-increment: step; display: flex; gap: 14px; align-items: flex-start; margin: 14px 0; }
+        .steps li::before {
+            content: counter(step);
+            flex: 0 0 30px; height: 30px; border-radius: 50%;
+            background: var(--leaf); color: var(--background);
+            font-weight: 600; display: grid; place-items: center;
+        }
+        .actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin-top: 8px; }
+        .button.secondary { background: transparent; color: var(--leaf); border: 1.5px solid var(--leaf); }
+        button.button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+        .status { min-height: 1.6em; color: var(--leaf); font-weight: 600; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<header class="site">
+    <a class="brand" href="../"><img src="../icon.png" alt="">Leafkin</a>
+    <nav>
+        <a href="../">Home</a>
+        <a href="../support.html">Help &amp; Support</a>
+        <a href="../privacy.html">Privacy</a>
+    </nav>
+</header>
+
+<main>
+    <!-- Shown when the link holds an invitation. -->
+    <section id="invited" hidden>
+        <h1>You’re invited to a family</h1>
+        <p class="lead">Another grown-up wants to share their family’s chores, stars and rewards with you on Leafkin Parent.</p>
+
+        <div class="card">
+            <h3>Already have Leafkin Parent?</h3>
+            <p>Tap below. If iOS asks, choose to open Leafkin Parent, then confirm the family’s name.</p>
+            <div class="actions" style="margin-top: 14px">
+                <a class="button" id="open-invitation" href="#">Open the invitation</a>
+            </div>
+        </div>
+
+        <h2>New to Leafkin?</h2>
+        <ol class="steps">
+            <li><div><strong>Copy the invitation</strong><br><span class="meta">So the app can find it once it’s installed.</span>
+                <div class="actions" style="margin-top: 10px">
+                    <button class="button" id="copy" type="button">Copy invitation</button>
+                    <span class="status" id="copied" role="status" aria-live="polite"></span>
+                </div></div></li>
+            <li><div><strong>Install Leafkin Parent</strong><br>
+                <span class="meta" id="store-note">It’s free on the App Store for iPhone.</span>
+                <div class="actions" style="margin-top: 10px">
+                    <a class="button secondary" id="app-store" href="#" hidden>Get Leafkin Parent on the App Store</a>
+                </div></div></li>
+            <li><div><strong>Open it and paste</strong><br><span class="meta">On Home, tap “Joining another grown-up’s family?”, then “Paste”. Check the family’s name before joining.</span></div></li>
+        </ol>
+
+        <div class="note">
+            This invitation works once. It stays between you and the grown-up who sent it: it’s kept after the
+            <code>#</code> in the address, which browsers never send to this website.
+        </div>
+    </section>
+
+    <!-- Shown for a plain visit, or a link that was cut short. -->
+    <section id="no-invitation" hidden>
+        <h1>Join a family on Leafkin</h1>
+        <p class="lead">This page opens invitations to a family on Leafkin Parent. The link you followed doesn’t include one, or it was cut short.</p>
+        <p>Ask the other grown-up to open <strong>Settings › Grown-ups › Add a grown-up</strong> in Leafkin, then scan the code they show, or ask them to send the link again.</p>
+        <p><a href="../support.html">Help &amp; Support</a></p>
+    </section>
+
+    <noscript>
+        <h1>Join a family on Leafkin</h1>
+        <p>Turn on JavaScript to see this invitation, or open Leafkin Parent and scan the other grown-up’s code instead.</p>
+    </noscript>
+</main>
+
+<footer class="site">
+    <span>© 2026 Leafkin</span>
+    <a href="../support.html">Help &amp; Support</a>
+    <a href="../privacy.html">Privacy Policy</a>
+</footer>
+
+<script>
+    // Fill in once Leafkin Parent is on the App Store, for example "https://apps.apple.com/app/id1234567890".
+    const appStoreURL = "";
+
+    (function () {
+        const raw = window.location.hash.slice(1);
+        let invitation = null;
+        try {
+            const decoded = decodeURIComponent(raw);
+            const url = new URL(decoded);
+            // Only iCloud share links are invitations; anything else is ignored.
+            if (url.protocol === "https:" && (url.hostname === "www.icloud.com" || url.hostname === "icloud.com")
+                && url.pathname.startsWith("/share/")) {
+                invitation = url.href;
+            }
+        } catch (error) {
+            invitation = null;
+        }
+
+        if (!invitation) {
+            document.getElementById("no-invitation").hidden = false;
+            return;
+        }
+
+        document.getElementById("invited").hidden = false;
+        // iCloud's own page hands the invitation to Leafkin Parent when it's installed.
+        document.getElementById("open-invitation").href = invitation;
+
+        const store = document.getElementById("app-store");
+        if (appStoreURL) {
+            store.href = appStoreURL;
+            store.hidden = false;
+        } else {
+            document.getElementById("store-note").textContent = "Leafkin Parent is coming soon to the App Store for iPhone.";
+        }
+
+        // The full page address, so pasting it into the app works the same as scanning the code.
+        const link = window.location.href;
+        const status = document.getElementById("copied");
+        document.getElementById("copy").addEventListener("click", async function () {
+            try {
+                await navigator.clipboard.writeText(link);
+                status.textContent = "Copied. Now install Leafkin Parent.";
+            } catch (error) {
+                window.prompt("Copy this invitation:", link);
+            }
+        });
+    })();
+</script>
+</body>
+</html>
